@@ -1,1 +1,512 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لعبة نصب الفعل المضارع - الصف السادس</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      direction: rtl;
+      background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 50%, #e0f2fe 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    #app {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 8px 40px rgba(127,119,221,0.18);
+      width: 100%;
+      max-width: 560px;
+      padding: 2rem 1.8rem;
+      min-height: 500px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* ===== Welcome ===== */
+    #welcome-screen { text-align: center; }
+
+    .stars-row { font-size: 1.8rem; letter-spacing: 6px; margin-bottom: 1rem; color: #f59e0b; }
+
+    .game-title {
+      font-size: 2rem; font-weight: 800;
+      color: #3C3489; margin-bottom: 0.3rem;
+    }
+    .game-subtitle {
+      font-size: 0.95rem; color: #888;
+      margin-bottom: 1.5rem;
+    }
+
+    .topic-intro {
+      background: #EEEDFE;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 1.8rem;
+      border-right: 5px solid #7F77DD;
+      text-align: right;
+    }
+    .topic-intro p { font-size: 0.92rem; color: #3C3489; line-height: 1.9; }
+    .topic-intro strong { color: #26215C; }
+
+    .harf-pills { display: flex; justify-content: center; gap: 14px; margin-top: 10px; }
+    .harf-pill {
+      background: #fff; border: 2.5px solid #7F77DD;
+      border-radius: 99px; padding: 5px 22px;
+      font-size: 1.15rem; font-weight: 800; color: #3C3489;
+      box-shadow: 0 2px 8px rgba(127,119,221,0.15);
+    }
+
+    .name-label {
+      display: block; font-size: 1rem; font-weight: 600;
+      color: #3C3489; margin-bottom: 0.6rem;
+    }
+    .name-input {
+      width: 100%; max-width: 340px;
+      padding: 13px 18px; font-size: 1.1rem;
+      border: 2px solid #c4b5fd;
+      border-radius: 14px;
+      background: #faf9ff;
+      color: #1e1b4b;
+      text-align: center; outline: none;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+    .name-input:focus { border-color: #7F77DD; background: #fff; }
+
+    .start-btn {
+      display: inline-block; margin-top: 1.4rem;
+      padding: 14px 44px; font-size: 1.1rem; font-weight: 700;
+      background: #7F77DD; color: #fff;
+      border: none; border-radius: 14px; cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+      font-family: inherit;
+      box-shadow: 0 4px 16px rgba(127,119,221,0.35);
+    }
+    .start-btn:hover { background: #534AB7; transform: scale(1.04); }
+    .start-btn:disabled { background: #c4b5fd; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* ===== HUD ===== */
+    .hud {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #f5f3ff;
+      border-radius: 12px; padding: 10px 16px;
+      margin-bottom: 1rem;
+      border: 1px solid #e0d9ff;
+    }
+    .hud-item { font-size: 0.88rem; color: #888; }
+    .hud-item span { font-weight: 700; color: #3C3489; font-size: 1rem; }
+    .hud-name { font-size: 1rem; font-weight: 700; color: #534AB7; }
+
+    /* ===== Progress ===== */
+    .progress-wrap {
+      background: #ede9fe; border-radius: 99px;
+      height: 9px; margin-bottom: 1.4rem; overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%; background: linear-gradient(90deg, #7F77DD, #a78bfa);
+      border-radius: 99px; transition: width 0.4s ease;
+    }
+
+    /* ===== Question Card ===== */
+    .q-card {
+      background: #faf9ff;
+      border: 1.5px solid #e0d9ff;
+      border-radius: 18px; padding: 1.4rem 1.3rem;
+      margin-bottom: 1rem;
+    }
+    .q-badge {
+      display: inline-block;
+      background: #7F77DD; color: #fff;
+      font-size: 0.8rem; font-weight: 700;
+      padding: 4px 12px; border-radius: 20px;
+      margin-bottom: 0.8rem;
+    }
+    .q-rule {
+      font-size: 0.87rem; color: #534AB7;
+      background: #EEEDFE;
+      border-right: 4px solid #7F77DD;
+      padding: 7px 12px; border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+    .q-text {
+      font-size: 1.3rem; font-weight: 700;
+      color: #1e1b4b; line-height: 2; text-align: center;
+    }
+    .q-blank {
+      display: inline-block;
+      border-bottom: 3px dashed #7F77DD;
+      min-width: 90px; color: #7F77DD;
+      padding: 0 6px;
+    }
+
+    /* ===== Options ===== */
+    .options-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 10px; margin-bottom: 1rem;
+    }
+    .opt-btn {
+      padding: 13px 10px; font-size: 1rem;
+      background: #fff;
+      border: 2px solid #e0d9ff;
+      border-radius: 14px; cursor: pointer;
+      color: #3C3489; font-family: inherit; font-weight: 600;
+      transition: all 0.15s; text-align: center;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: #7F77DD; background: #EEEDFE;
+    }
+    .opt-btn.correct { background: #ecfdf5; border-color: #22c55e; color: #166534; }
+    .opt-btn.wrong   { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
+    .opt-btn:disabled { cursor: not-allowed; }
+
+    /* ===== Feedback ===== */
+    .feedback {
+      text-align: center; padding: 10px 14px;
+      border-radius: 12px; font-size: 1rem; font-weight: 700;
+      margin-bottom: 0.8rem; display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.correct { background: #ecfdf5; color: #166534; border: 1px solid #86efac; }
+    .feedback.wrong   { background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    .explanation {
+      font-size: 0.9rem; color: #555;
+      background: #f5f3ff;
+      border-radius: 10px; padding: 9px 14px;
+      margin-bottom: 1rem; display: none;
+      text-align: center; line-height: 1.7;
+    }
+    .explanation.show { display: block; }
+
+    .next-btn {
+      display: none; width: 100%;
+      padding: 13px; font-size: 1rem; font-weight: 700;
+      background: #7F77DD; color: #fff;
+      border: none; border-radius: 14px; cursor: pointer;
+      font-family: inherit; transition: background 0.15s;
+      box-shadow: 0 3px 12px rgba(127,119,221,0.3);
+    }
+    .next-btn.show { display: block; }
+    .next-btn:hover { background: #534AB7; }
+
+    /* ===== Results ===== */
+    #results-screen { text-align: center; padding: 1rem 0; }
+    .result-emoji { font-size: 3.5rem; margin-bottom: 0.6rem; }
+    .result-title { font-size: 1.7rem; font-weight: 800; color: #3C3489; margin-bottom: 0.4rem; }
+    .result-sub { font-size: 0.97rem; color: #666; margin-bottom: 1.6rem; line-height: 1.6; }
+
+    .score-circle {
+      width: 120px; height: 120px; border-radius: 50%;
+      background: #EEEDFE; border: 5px solid #7F77DD;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      margin: 0 auto 1.4rem;
+      box-shadow: 0 4px 20px rgba(127,119,221,0.25);
+    }
+    .score-num { font-size: 2.2rem; font-weight: 800; color: #3C3489; line-height: 1; }
+    .score-lbl { font-size: 0.8rem; color: #7F77DD; font-weight: 600; }
+
+    .medals { font-size: 1.6rem; letter-spacing: 5px; margin-bottom: 1.6rem; color: #f59e0b; }
+
+    .restart-btn {
+      padding: 13px 36px; font-size: 1rem; font-weight: 700;
+      background: #7F77DD; color: #fff;
+      border: none; border-radius: 14px; cursor: pointer;
+      font-family: inherit; transition: background 0.15s;
+      box-shadow: 0 4px 16px rgba(127,119,221,0.35);
+    }
+    .restart-btn:hover { background: #534AB7; }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 480px) {
+      #app { padding: 1.4rem 1.1rem; }
+      .game-title { font-size: 1.6rem; }
+      .q-text { font-size: 1.1rem; }
+      .options-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- شاشة الترحيب -->
+  <div id="welcome-screen" class="screen active">
+    <div class="stars-row">★ ★ ★ ★ ★</div>
+    <div class="game-title">نصب الفعل المضارع</div>
+    <div class="game-subtitle">لعبة تعليمية تفاعلية — الصف السادس الابتدائي</div>
+
+    <div class="topic-intro">
+      <p>
+        <strong>نصب الفعل المضارع</strong> يعني أن الفعل المضارع يُنصب بالفتحة
+        إذا سبقه أحد حروف النصب التالية:
+      </p>
+      <div class="harf-pills">
+        <span class="harf-pill">أَنْ</span>
+        <span class="harf-pill">لَنْ</span>
+        <span class="harf-pill">كَيْ</span>
+      </div>
+    </div>
+
+    <label class="name-label" for="student-name">ما اسمك أيها الطالب / الطالبة؟</label>
+    <input class="name-input" id="student-name" type="text" placeholder="اكتب اسمك هنا..." maxlength="30">
+    <br>
+    <button class="start-btn" id="start-btn" onclick="startGame()" disabled>ابدأ اللعبة ←</button>
+  </div>
+
+  <!-- شاشة اللعبة -->
+  <div id="game-screen" class="screen">
+    <div class="hud">
+      <div class="hud-item">النقاط: <span id="score-display">0</span></div>
+      <div class="hud-name" id="player-name-display"></div>
+      <div class="hud-item">السؤال <span id="q-num">1</span> / 10</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progress-bar" style="width:10%"></div>
+    </div>
+    <div class="q-card">
+      <div class="q-badge" id="q-badge">سؤال 1</div>
+      <div class="q-rule" id="q-rule"></div>
+      <div class="q-text" id="q-text"></div>
+    </div>
+    <div class="options-grid" id="options-grid"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="explanation" id="explanation"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">التالي ←</button>
+  </div>
+
+  <!-- شاشة النتائج -->
+  <div id="results-screen" class="screen">
+    <div class="result-emoji" id="result-emoji"></div>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-sub" id="result-sub"></div>
+    <div class="score-circle">
+      <div class="score-num" id="final-score"></div>
+      <div class="score-lbl">من 10</div>
+    </div>
+    <div class="medals" id="medals"></div>
+    <button class="restart-btn" onclick="restartGame()">العب مجدداً</button>
+  </div>
+
+</div>
+
+<script>
+  /* =============================================
+     قائمة الأسئلة — يمكنك تعديلها بحرية
+     كل سؤال يحتوي على:
+       rule        : القاعدة النحوية (تظهر أعلى السؤال)
+       text        : نص السؤال (ضع _____ مكان الفراغ)
+       blank       : "_____" إذا فيه فراغ، أو "" إذا لا يوجد
+       options     : مصفوفة من 4 خيارات
+       correct     : رقم الخيار الصحيح (0 = أول خيار)
+       explanation : الشرح الذي يظهر بعد الإجابة
+  ============================================= */
+  const questions = [
+    {
+      rule: "الفعل المضارع يُنصب بالفتحة بعد (أَنْ).",
+      text: "أُريدُ أَنْ _____ الدرسَ جيداً.",
+      blank: "_____",
+      options: ["أَفهمَ", "أَفهمُ", "فَهِمَ", "أَفهمْ"],
+      correct: 0,
+      explanation: "بعد (أن) ينصب الفعل المضارع: أَفهمَ ← علامة النصب الفتحة."
+    },
+    {
+      rule: "الفعل المضارع يُنصب بالفتحة بعد (لَنْ).",
+      text: "لَنْ _____ عن الصدقِ أبداً.",
+      blank: "_____",
+      options: ["أتخلَّى", "أتخلَّيُ", "أتخلَّيتُ", "يتخلَّى"],
+      correct: 0,
+      explanation: "بعد (لن) ينصب الفعل: أتخلَّى ← منصوب بالفتحة المقدرة على الألف."
+    },
+    {
+      rule: "الفعل المضارع يُنصب بالفتحة بعد (كَيْ).",
+      text: "اجتهدتُ كَيْ _____ في الامتحانِ.",
+      blank: "_____",
+      options: ["أنجحَ", "أنجحُ", "أنجحتُ", "نَجَحَ"],
+      correct: 0,
+      explanation: "(كي) حرف نصب، وبعدها: أنجحَ ← منصوب بالفتحة الظاهرة."
+    },
+    {
+      rule: "اختر حرف النصب المناسب للجملة.",
+      text: "ذاكرتُ _____ أحصلَ على درجةٍ كاملة.",
+      blank: "_____",
+      options: ["كَيْ", "لَمْ", "قَدْ", "هَلْ"],
+      correct: 0,
+      explanation: "(كي) هي حرف النصب المناسب هنا، ومعناها التعليل (من أجل أن)."
+    },
+    {
+      rule: "الفعل المضارع يُنصب بالفتحة بعد (أَنْ).",
+      text: "قرَّرتُ أَنْ _____ كلَّ يومٍ.",
+      blank: "_____",
+      options: ["أقرأَ", "أقرأُ", "قرأتُ", "يقرأُ"],
+      correct: 0,
+      explanation: "أَنْ + الفعل المضارع = نصب بالفتحة: أقرأَ ← الفتحة ظاهرة على آخره."
+    },
+    {
+      rule: "الفعل المضارع يُنصب بالفتحة بعد (لَنْ).",
+      text: "لَنْ _____ الطالبُ الكسولُ.",
+      blank: "_____",
+      options: ["يفوزَ", "يفوزُ", "فازَ", "يفوزْ"],
+      correct: 0,
+      explanation: "(لن) تنصب الفعل المضارع: يفوزَ ← منصوب بالفتحة الظاهرة."
+    },
+    {
+      rule: "تحديد الجملة التي فيها فعل مضارع منصوب صحيح.",
+      text: "أيُّ الجمل صحيحة؟",
+      blank: "",
+      options: ["أريدُ أَنْ أسافرَ", "أريدُ أَنْ أسافرُ", "لَنْ يكتبُ الدرسَ", "كَيْ تنجحُ اجتهدْ"],
+      correct: 0,
+      explanation: "أريدُ أَنْ أسافرَ ← (أن) نصبت الفعل أسافرَ بالفتحة. الجمل الأخرى فيها خطأ في النصب."
+    },
+    {
+      rule: "اختر حرف النصب المناسب للجملة.",
+      text: "_____ أكذبَ في حياتي.",
+      blank: "_____",
+      options: ["لَنْ", "كَيْ", "أَنْ", "لَمْ"],
+      correct: 0,
+      explanation: "(لن) حرف نصب ونفي للمستقبل، وتنصب الفعل المضارع بعدها مباشرة."
+    },
+    {
+      rule: "إعراب الفعل المضارع بعد حروف النصب.",
+      text: "ما إعراب (يتعلَّمَ) في: يجبُ أَنْ يتعلَّمَ الطالبُ؟",
+      blank: "",
+      options: ["فعل مضارع منصوب بالفتحة", "فعل مضارع مرفوع بالضمة", "فعل ماضٍ مبني على الفتح", "فعل مضارع مجزوم بالسكون"],
+      correct: 0,
+      explanation: "بعد (أن) الناصبة: يتعلَّمَ ← فعل مضارع منصوب وعلامة نصبه الفتحة الظاهرة."
+    },
+    {
+      rule: "الفعل المضارع المعتل الآخر بالألف يُنصب بفتحة مقدرة.",
+      text: "تمنَّيتُ أَنْ _____ أصدقاءَ كثيرين.",
+      blank: "_____",
+      options: ["أَلقى", "أَلقيُ", "لَقِيتُ", "يَلقى"],
+      correct: 0,
+      explanation: "أَلقى فعل مضارع منصوب بعد (أن)، وعلامة نصبه الفتحة المقدرة على الألف."
+    }
+  ];
+
+  /* ===== متغيرات اللعبة ===== */
+  let currentQ = 0, score = 0, answered = false, playerName = '';
+
+  /* ===== إدخال الاسم ===== */
+  const nameInput = document.getElementById('student-name');
+  const startBtn  = document.getElementById('start-btn');
+  nameInput.addEventListener('input', () => {
+    startBtn.disabled = nameInput.value.trim().length < 2;
+  });
+
+  /* ===== بدء اللعبة ===== */
+  function startGame() {
+    playerName = nameInput.value.trim();
+    if (!playerName) return;
+    currentQ = 0; score = 0;
+    document.getElementById('player-name-display').textContent = playerName;
+    showScreen('game-screen');
+    renderQuestion();
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  /* ===== عرض السؤال ===== */
+  function renderQuestion() {
+    answered = false;
+    const q = questions[currentQ];
+    document.getElementById('q-badge').textContent = 'سؤال ' + (currentQ + 1);
+    document.getElementById('q-num').textContent = currentQ + 1;
+    document.getElementById('q-rule').textContent = q.rule;
+    document.getElementById('progress-bar').style.width = ((currentQ + 1) / 10 * 100) + '%';
+
+    let txt = q.text;
+    if (q.blank) txt = txt.replace(q.blank, '<span class="q-blank">. . . . .</span>');
+    document.getElementById('q-text').innerHTML = txt;
+
+    const grid = document.getElementById('options-grid');
+    grid.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.textContent = opt;
+      btn.onclick = () => selectAnswer(i);
+      grid.appendChild(btn);
+    });
+
+    document.getElementById('feedback').className = 'feedback';
+    document.getElementById('explanation').className = 'explanation';
+    document.getElementById('next-btn').className = 'next-btn';
+  }
+
+  /* ===== اختيار الإجابة ===== */
+  function selectAnswer(idx) {
+    if (answered) return;
+    answered = true;
+    const q = questions[currentQ];
+    const btns = document.querySelectorAll('.opt-btn');
+    btns.forEach(b => b.disabled = true);
+
+    const fb  = document.getElementById('feedback');
+    const exp = document.getElementById('explanation');
+
+    if (idx === q.correct) {
+      score++;
+      document.getElementById('score-display').textContent = score;
+      btns[idx].classList.add('correct');
+      fb.textContent = '✓ أحسنتَ! إجابة صحيحة';
+      fb.className = 'feedback correct show';
+    } else {
+      btns[idx].classList.add('wrong');
+      btns[q.correct].classList.add('correct');
+      fb.textContent = '✗ حاول مرة أخرى في المرة القادمة!';
+      fb.className = 'feedback wrong show';
+    }
+
+    exp.textContent = q.explanation;
+    exp.className = 'explanation show';
+    document.getElementById('next-btn').className = 'next-btn show';
+  }
+
+  /* ===== السؤال التالي ===== */
+  function nextQuestion() {
+    currentQ++;
+    if (currentQ >= questions.length) showResults();
+    else renderQuestion();
+  }
+
+  /* ===== النتائج ===== */
+  function showResults() {
+    showScreen('results-screen');
+    document.getElementById('final-score').textContent = score;
+    const pct = score / 10;
+    let emoji, title, sub, medals;
+
+    if (pct === 1)       { emoji='🏆'; title='ممتاز يا '+playerName+'!';    sub='أجبتَ على جميع الأسئلة صحيحةً. أنتَ نجم النحو!';        medals='★ ★ ★ ★ ★'; }
+    else if (pct >= 0.8) { emoji='🌟'; title='رائع يا '+playerName+'!';     sub='أداء ممتاز! قليل من المراجعة وستصبح خبيراً.';           medals='★ ★ ★ ★'; }
+    else if (pct >= 0.6) { emoji='👍'; title='جيد يا '+playerName+'!';      sub='حاول مرة أخرى وستتحسن أكثر.';                           medals='★ ★ ★'; }
+    else if (pct >= 0.4) { emoji='📖'; title='لا بأس يا '+playerName+'!';   sub='راجع القاعدة مرة أخرى وأعد المحاولة.';                  medals='★ ★'; }
+    else                  { emoji='💪'; title='استمر يا '+playerName+'!';   sub='المثابرة سر النجاح. راجع الدرس وحاول مجدداً.';           medals='★'; }
+
+    document.getElementById('result-emoji').textContent  = emoji;
+    document.getElementById('result-title').textContent  = title;
+    document.getElementById('result-sub').textContent    = sub;
+    document.getElementById('medals').textContent        = medals;
+  }
+
+  /* ===== إعادة اللعبة ===== */
+  function restartGame() {
+    currentQ = 0; score = 0; answered = false;
+    document.getElementById('score-display').textContent = 0;
+    showScreen('welcome-screen');
+  }
+</script>
+</body>
+</html>
+
